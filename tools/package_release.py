@@ -16,9 +16,9 @@ from learning import Reward
 
 def package(dll=None, output=None, compiler=None):
     output = ROOT / "dist/FlyBrainCeleste-LEARN.zip" if output is None else Path(output)
-    if output.resolve().is_relative_to(ROOT) and not output.resolve().is_relative_to(
-        ROOT / "dist"
-    ):
+    root = ROOT.resolve()
+    target = output.resolve()
+    if target.is_relative_to(root) and not target.is_relative_to(root / "dist"):
         raise ValueError(
             "Output inside the project must be under dist/ to protect source files"
         )

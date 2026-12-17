@@ -104,17 +104,19 @@ class StartupTests(unittest.TestCase):
                 patch("workers.subprocess.Popen", return_value=process) as popen,
                 patch.object(w, "_connect", return_value=client),
             ):
-                self.assertIs(w.launch(), client)
-            args, kwargs = popen.call_args
-            self.assertEqual(args[0], [str(w.dest / "Celeste.exe")])
-            self.assertEqual(kwargs["cwd"], w.dest)
-            self.assertEqual(kwargs["env"]["SteamAppId"], "504230")
-            self.assertEqual(kwargs["env"]["EVEREST_SAVEPATH"], str(saves.parent))
-            self.assertEqual(kwargs["env"]["COREHOST_TRACE"], "1")
-            info = (w.dest / "flybrain-launch.json").read_text()
-            self.assertNotIn(w.token, info)
-            self.assertEqual(json.loads(info)["launcher_pid"], 1234)
-            w.handle.close()
+                launched = w.launch()
+            with w.handle:
+                self.assertIs(launched, client)
+                args, kwargs = popen.call_args
+                self.assertEqual(args[0], [str(w.dest / "Celeste.exe")])
+                self.assertEqual(kwargs["cwd"], w.dest)
+                env = kwargs["env"]
+                self.assertEqual(env["SteamAppId"], "504230")
+                self.assertEqual(env["EVEREST_SAVEPATH"], str(saves.parent.resolve()))
+                self.assertEqual(env["COREHOST_TRACE"], "1")
+                info = (w.dest / "flybrain-launch.json").read_text()
+                self.assertNotIn(w.token, info)
+                self.assertEqual(json.loads(info)["launcher_pid"], 1234)
 
     def test_exit_code_format_preserves_windows_status(self):
         self.assertEqual(exit_description(None), "still running")

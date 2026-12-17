@@ -73,6 +73,13 @@ class ReleaseFilesTests(unittest.TestCase):
         ]
         self.assertEqual(self.selected(names), set())
 
+    def test_absolute_output_under_relative_project_root_is_protected(self):
+        with tempfile.TemporaryDirectory(dir=".") as folder:
+            root = Path(folder).resolve()
+            with patch.object(package_release, "ROOT", Path(root.name)):
+                with self.assertRaisesRegex(ValueError, "under dist/"):
+                    package_release.package(output=root / "README.md")
+
     def test_archive_output_cannot_overwrite_public_source(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

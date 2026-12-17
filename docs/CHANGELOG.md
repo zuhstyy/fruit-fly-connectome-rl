@@ -3,6 +3,13 @@
 I record changes here while keeping software behavior separate from documentation
 and packaging revisions.
 
+## Unreleased
+
+- Resolve both paths before checking whether a release archive could overwrite
+  project files outside `dist/`.
+- Check the resolved Everest save directory in the Windows startup test and
+  close the worker log even if an assertion fails.
+
 ## 2026-10-12 — first-person documentation and visible bridge DLL
 
 - Rewrite my project history, overview, portfolio, and design introductions in first person.
